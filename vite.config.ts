@@ -5,8 +5,8 @@ import pxtorem from "postcss-pxtorem";
 import { createWordChainApi, wordChainApiPath } from "./server/word-chain.mjs";
 
 const mountWordChainApi = ({ config, middlewares }: Pick<ViteDevServer, "config" | "middlewares">) => {
-  const { DEEPSEEK_API_KEY } = loadEnv(config.mode, config.root, "DEEPSEEK_API_KEY");
-  middlewares.use(wordChainApiPath, createWordChainApi(DEEPSEEK_API_KEY));
+  const { SANDBASE_API_KEY } = loadEnv(config.mode, config.root, "SANDBASE_API_KEY");
+  middlewares.use(wordChainApiPath, createWordChainApi(SANDBASE_API_KEY));
 };
 
 const getBaseURL = () => {

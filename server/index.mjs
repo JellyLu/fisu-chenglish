@@ -11,7 +11,7 @@ try {
 
 const app = express();
 app.disable("x-powered-by");
-app.use(wordChainApiPath, createWordChainApi(process.env.DEEPSEEK_API_KEY));
+app.use(wordChainApiPath, createWordChainApi(process.env.SANDBASE_API_KEY));
 app.use(express.static(fileURLToPath(new URL("../build/", import.meta.url))));
 
 const host = process.env.HOST || "127.0.0.1";

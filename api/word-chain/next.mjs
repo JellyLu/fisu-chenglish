@@ -4,6 +4,6 @@ import { createWordChainApi, wordChainApiPath } from "../../server/word-chain.mj
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(wordChainApiPath, createWordChainApi(process.env.DEEPSEEK_API_KEY));
+app.use(wordChainApiPath, createWordChainApi(process.env.SANDBASE_API_KEY));
 
 export default app;
