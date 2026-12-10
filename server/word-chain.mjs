@@ -31,9 +31,12 @@ export function createWordChainApi(apiKey) {
 
       try {
         const result = await generateText({
-          model: deepseek("deepseek-chat"),
+          model: deepseek("deepseek-flash"),
           instructions: "Play English word chain. Return one English word starting with the last letter of the given word. Return only the word.",
           prompt: word,
+          providerOptions: {
+            deepseek: { thinking: { type: "disabled" } },
+          },
           maxOutputTokens: 24,
           maxRetries: 0,
           abortSignal: AbortSignal.timeout(10_000),
