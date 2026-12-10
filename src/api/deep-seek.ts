@@ -1,50 +1,14 @@
-import { createDeepSeek } from "@ai-sdk/deepseek";
-import { CoreMessage, generateText, Message } from "ai";
-
-const deepseek = createDeepSeek({
-  apiKey: "sk-221d970127f942389d2301dcdfce84da",
-});
-
-export const sendSingleMsg = async (prompt: string) => {
-
-  const result = await generateText({
-    model: deepseek('deepseek-chat'),
-    prompt,
+export async function getNextWord(word: string): Promise<string> {
+  const response = await fetch("/api/word-chain/next", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ word: word.trim() }),
   });
 
-  // const completion = await openai.chat.completions.create({
-  //   messages: [{ role: "system", content: prompt }],
-  //   model: "deepseek-chat",
-  // });
+  if (!response.ok) {
+    throw new Error("Failed to fetch the next word.");
+  }
 
-  console.log(result);
-  return result.text;
-}
-
-export const sendMultiMsg = async (messages:  Array<CoreMessage> | Array<Omit<Message, 'id'>>) => {
-
-  const result = await generateText({
-    model: deepseek('deepseek-chat'),
-    messages,
-  });
-
-  console.log(result);
-  return result;
-}
-
-export const getNextWord = async (word: string) => {
-  const result = await generateText({
-    model: deepseek('deepseek-chat'),
-    prompt: `You are a word chain game assistant. You are given a word ${word} and you need to find the next word. The next word should be start with the last letter of the word, only return next word, EXAMPLE OUTPUT: open`,
-  });
-
-  console.log("===getNextWord result", result)
-  return result.text;
-};
-
-
-export default {
-  sendSingleMsg,
-  sendMultiMsg,
-  getNextWord,
+  const { nextWord } = await response.json();
+  return nextWord;
 }

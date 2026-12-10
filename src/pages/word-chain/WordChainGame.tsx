@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import deepSeekApi from "../../api/deep-seek";
+import { getNextWord } from "../../api/deep-seek";
 
 const WordChainGame: React.FC = () => {
   const [inputWord, setInputWord] = useState('');
@@ -19,7 +19,7 @@ const WordChainGame: React.FC = () => {
     setError(null);
 
     try {
-      const nextWord = await deepSeekApi.getNextWord(inputWord);
+      const nextWord = await getNextWord(inputWord);
       setChain([...chain, inputWord, nextWord]);
       setInputWord('');
     } catch (err) {
