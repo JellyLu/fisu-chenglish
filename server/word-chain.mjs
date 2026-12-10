@@ -1,5 +1,5 @@
 import { createDeepSeek } from "@ai-sdk/deepseek";
-import { generateText } from "ai";
+import { APICallError, generateText } from "ai";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 
@@ -29,6 +29,7 @@ export function createWordChainApi(apiKey) {
         return response.status(503).json({ error: "The word chain service is not configured." });
       }
 
+      let upstreamStatus;
       try {
         const result = await generateText({
           model: deepseek("deepseek-flash"),
@@ -43,11 +44,16 @@ export function createWordChainApi(apiKey) {
         });
         const nextWord = result.text.trim();
         if (nextWord) return response.json({ nextWord });
-      } catch {
-        // Upstream errors can include request and response details.
+        console.error("DeepSeek returned no text.", { finishReason: result.finishReason });
+      } catch (error) {
+        upstreamStatus = APICallError.isInstance(error) ? error.statusCode : undefined;
+        console.error("DeepSeek request failed.", {
+          upstreamStatus,
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
       }
 
-      return response.status(502).json({ error: "Failed to fetch the next word." });
+      return response.status(502).json({ error: "Failed to fetch the next word.", upstreamStatus });
     },
   );
 
