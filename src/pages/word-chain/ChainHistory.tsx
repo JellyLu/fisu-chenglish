@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { difficulties, type Challenge } from "./challenge";
+import { correctAnswerCount, difficulties, type Challenge } from "./challenge";
 import gameStyles from "./challenge.module.css";
 import { GameIcon } from "./GameIcon";
 import styles from "./index.module.css";
@@ -90,7 +90,6 @@ export function ChallengeRecords({ records }: { records: Challenge[] }) {
             if (!("endedAt" in record.phase)) return null;
             const { endedAt } = record.phase;
             const endDate = new Date(endedAt);
-            const completedWords = record.words.filter(entry => entry.source !== "seed" && entry.translation).length;
             return (
               <li key={record.id}>
                 <details className={gameStyles.record}>
@@ -99,7 +98,7 @@ export function ChallengeRecords({ records }: { records: Challenge[] }) {
                       <strong>{difficulties[record.difficulty].label}</strong>
                       <time dateTime={endDate.toISOString()}>{formatDate(endDate)}</time>
                       <span>总用时 <strong>{formatDuration(endedAt - record.startedAt)}</strong></span>
-                      <span>总词数 <strong>{completedWords} 个</strong></span>
+                      <span>总词数 <strong>{correctAnswerCount(record)} 个</strong></span>
                     </span>
                   </summary>
                   <WordList words={record.words} />

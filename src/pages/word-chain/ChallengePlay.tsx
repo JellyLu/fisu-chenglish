@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { completedRounds, difficulties, getPrompt, resultLabels, type Challenge } from "./challenge";
+import { correctAnswerCount, difficulties, getPrompt, resultLabels, type Challenge } from "./challenge";
 import gameStyles from "./challenge.module.css";
 import { GameIcon } from "./GameIcon";
 import styles from "./index.module.css";
@@ -100,7 +100,6 @@ export function ChallengePlay({
             {phase && "endedAt" in phase ? resultLabels[phase.status] : "准备挑战"}
           </h2>
           {description && <p className={styles.panelDescription}>{description}</p>}
-          {challenge && <p className={gameStyles.metadata}>接对 {completedRounds(challenge)} 个</p>}
         </div>
         <div className={gameStyles.actions}>
           <div className={gameStyles.difficultyField}>
@@ -132,7 +131,7 @@ export function ChallengePlay({
     <section className={styles.panel} aria-labelledby="turn-title">
       <div className={gameStyles.roundHeader}>
         <div>
-          <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · 第 {completedRounds(challenge) + 1} 轮</p>
+          <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · 第 {correctAnswerCount(challenge) + 1} 轮</p>
           <h2 id="turn-title" className={styles.panelTitle}>{phase.status === "playing" ? "轮到你了" : "等待 AI 接词"}</h2>
         </div>
         {phase.status === "playing" && (

@@ -58,8 +58,8 @@ export function getPrompt(challenge: Challenge) {
   return { ...prompt, nextLetter: prompt.word.slice(-1) };
 }
 
-export function completedRounds(challenge: Challenge) {
-  return challenge.words.filter(entry => entry.source === "ai").length;
+export function correctAnswerCount(challenge: Challenge) {
+  return challenge.words.filter(entry => entry.source === "player" && entry.translation).length;
 }
 
 export function isFinished(challenge: Challenge) {
