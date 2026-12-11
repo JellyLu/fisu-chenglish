@@ -327,6 +327,10 @@
   list-style: none;
 }
 
+.history .historyList {
+  overflow-anchor: none;
+}
+
 .historyItem {
   display: grid;
   grid-template-columns: 38px 1fr;

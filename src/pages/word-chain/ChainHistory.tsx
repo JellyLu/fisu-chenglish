@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type Ref } from "react";
 import { correctAnswerCount, difficulties, type Challenge } from "./challenge";
 import gameStyles from "./challenge.module.css";
 import { GameIcon } from "./GameIcon";
@@ -35,16 +35,15 @@ function formatDuration(milliseconds: number) {
   ].filter(Boolean).join(" ");
 }
 
-function WordList({ words, follow = false }: { words: Challenge["words"]; follow?: boolean }) {
-  const list = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    if (follow && list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [follow, words.length]);
-
+function WordList({ words, archived = false, ref }: {
+  words: Challenge["words"];
+  archived?: boolean;
+  ref?: Ref<HTMLOListElement>;
+}) {
   return (
     <ol
-      className={follow ? styles.historyList : `${styles.historyList} ${gameStyles.recordWords}`}
-      ref={list}
+      className={archived ? `${styles.historyList} ${gameStyles.recordWords}` : styles.historyList}
+      ref={ref}
       aria-label="出词顺序"
     >
       {words.map(({ source, word, translation }, index) => (
@@ -65,12 +64,17 @@ function WordList({ words, follow = false }: { words: Challenge["words"]; follow
 }
 
 export function ChainHistory({ current }: { current?: Challenge }) {
+  const list = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [current]);
+
   return (
     <section className={`${styles.panel} ${styles.history}`} aria-labelledby="history-title">
       <div className={styles.historyHeader}>
         <h2 className={styles.panelTitle} id="history-title">接龙记录</h2>
       </div>
-      {current ? <WordList key={current.id} words={current.words} follow /> : (
+      {current ? <WordList key={current.id} words={current.words} ref={list} /> : (
         <div className={styles.empty}>
           <div className={styles.emptyIcon}><GameIcon name="chain" /></div>
           <p className={styles.emptyTitle}>还没有出词</p>
@@ -101,7 +105,7 @@ export function ChallengeRecords({ records }: { records: Challenge[] }) {
                       <span>总词数 <strong>{correctAnswerCount(record)} 个</strong></span>
                     </span>
                   </summary>
-                  <WordList words={record.words} />
+                  <WordList words={record.words} archived />
                 </details>
               </li>
             );
