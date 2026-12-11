@@ -29,13 +29,11 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   min-height: clamp(78px, 10vh, 106px);
   padding-inline: 20px;
 }
 
 .brand,
-.homeLink,
 .submit,
 .restart {
   display: inline-flex;
@@ -69,19 +67,6 @@
 .brandMark svg {
   width: 31px;
   height: 31px;
-}
-
-.homeLink {
-  min-height: 44px;
-  padding-inline: 6px;
-  color: var(--ink);
-  border-radius: 8px;
-  font-size: clamp(15px, 1.48vw, 21px);
-  font-weight: 700;
-}
-
-.homeLink:hover {
-  color: var(--violet);
 }
 
 .hero {
@@ -258,10 +243,6 @@
   box-shadow: 0 0 0 3px #e8dbfc;
 }
 
-.input[aria-invalid="true"] {
-  border-color: var(--error);
-}
-
 .submit {
   justify-content: center;
   padding: 11px 14px;
@@ -287,39 +268,6 @@
   color: var(--error);
   font-size: 15px;
   font-weight: 650;
-}
-
-.suggestions {
-  margin-top: 22px;
-}
-
-.suggestionRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.suggestion {
-  min-width: 92px;
-  min-height: 41px;
-  padding: 4px 16px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1.5px solid #b5a8c1;
-  border-radius: 13px;
-  font-size: clamp(16px, 1.65vw, 23px);
-  font-weight: 750;
-}
-
-.suggestion:hover:not(:disabled) {
-  color: var(--violet-dark);
-  background: var(--violet-light);
-  border-color: var(--violet);
-}
-
-.suggestion:disabled {
-  cursor: wait;
-  opacity: 0.55;
 }
 
 .history {
@@ -440,7 +388,7 @@
 }
 
 .page button:focus-visible,
-.homeLink:focus-visible {
+.page summary:focus-visible {
   outline: 2px solid var(--violet);
   outline-offset: 4px;
 }
@@ -584,9 +532,6 @@
     width: 17px;
   }
 
-  .suggestion {
-    min-width: 76px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

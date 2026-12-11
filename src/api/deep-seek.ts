@@ -4,13 +4,15 @@ type WordChainResponse = {
   nextWordTranslation: string;
 };
 
-export async function getNextWord(word: string, signal: AbortSignal): Promise<WordChainResponse> {
+export async function getNextWord(word: string, signal: AbortSignal): Promise<WordChainResponse | null> {
   const response = await fetch("/api/word-chain/next", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ word: word.trim() }),
+    body: JSON.stringify({ word, validateWord: true }),
     signal,
   });
+
+  if (response.status === 422 && (await response.json())?.code === "invalid_word") return null;
 
   if (!response.ok) {
     throw new Error("Failed to fetch the next word.");

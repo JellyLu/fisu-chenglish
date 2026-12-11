@@ -12,6 +12,7 @@ const wordChainResult = z.object({
   wordTranslation: chineseTranslation,
   nextWordTranslation: chineseTranslation,
 });
+const invalidWordResult = z.object({ valid: z.literal(false) });
 
 /** @param {string | undefined} apiKey */
 export function createWordChainApi(apiKey) {
@@ -31,6 +32,7 @@ export function createWordChainApi(apiKey) {
     express.json({ limit: "1kb", inflate: false }),
     async (request, response) => {
       const word = request.body?.word;
+      const validateWord = request.body?.validateWord === true;
       if (typeof word !== "string" || word.length > 64 || !/^[a-z]+(?:[-'][a-z]+)*$/i.test(word)) {
         return response.status(400).json({ error: "Enter a single English word." });
       }
@@ -45,6 +47,9 @@ export function createWordChainApi(apiKey) {
           model: sandbase("deepseek/deepseek-v4.1-flash:free"),
           instructions: [
             "Play English word chain. Return a JSON object with keys nextWord, wordTranslation, and nextWordTranslation.",
+            ...(validateWord ? [
+              'Check that the input is a real English word, including standard inflections. For a typo, a made-up word, or a proper name, return only {"valid":false}.',
+            ] : []),
             "nextWord must be one English word starting with the last letter of the user's word.",
             "wordTranslation is the Simplified Chinese meaning of the user's word.",
             "nextWordTranslation is the Simplified Chinese meaning of nextWord.",
@@ -59,7 +64,11 @@ export function createWordChainApi(apiKey) {
           maxRetries: 0,
           abortSignal: AbortSignal.timeout(10_000),
         });
-        const turn = wordChainResult.safeParse(result.output);
+        const output = result.output;
+        if (validateWord && invalidWordResult.safeParse(output).success) {
+          return response.status(422).json({ code: "invalid_word" });
+        }
+        const turn = wordChainResult.safeParse(output);
         if (turn.success) return response.json(turn.data);
         console.error("SandBase returned an invalid word chain result.", { finishReason: result.finishReason });
       } catch (error) {

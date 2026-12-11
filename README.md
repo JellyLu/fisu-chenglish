@@ -4,7 +4,7 @@
 
 1. 运行 `pnpm install --frozen-lockfile`。
 2. 将 `.env.example` 复制为 `.env`，在 `SANDBASE_API_KEY` 中填入 SandBase API Key。单词接龙使用 `deepseek/deepseek-v4.1-flash:free`，受 SandBase 免费额度限制。
-3. 运行 `pnpm dev` 启动开发服务。单词接龙页面位于 `http://localhost:3000/#/word-chain`。
+3. 运行 `pnpm dev` 启动开发服务。单词接龙页面位于 `http://localhost:3000/word-chain`。
 
 部署到 Vercel 时，`vercel.json` 配置 pnpm 构建和 `build` 输出目录，`/api/word-chain/next` 由 Vercel Function 提供。在项目的 Environment Variables 中设置 `SANDBASE_API_KEY`，选择需要启用单词接龙的环境，保存后重新部署。
 
