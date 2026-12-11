@@ -12,10 +12,40 @@
         background-color: var(--paper);
         color: var(--ink);
       }
+
+      .page-loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      .page-loading::before {
+        width: 2.125rem;
+        height: 2.125rem;
+        box-sizing: border-box;
+        border: 0.1875rem solid #e1d5ed;
+        border-top-color: #5e2db9;
+        border-radius: 50%;
+        animation: page-loading-spin 0.8s linear infinite;
+        content: "";
+      }
+
+      @keyframes page-loading-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-loading::before {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="page-loading" role="status" aria-label="加载中" lang="zh-CN"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/young-serif/latin-400.css";
+import { PageLoading } from "../../PageLoading";
 
 import { ChainHistory, ChallengeRecords } from "./ChainHistory";
 import { ChallengePlay } from "./ChallengePlay";
@@ -18,6 +19,8 @@ export default function WordChainGame() {
     document.title = "Word Chain · Chenglish";
     return () => { document.title = previousTitle; };
   }, []);
+
+  if (game === undefined) return <PageLoading label="正在读取挑战存档" />;
 
   return (
     <div className={styles.page} lang="zh-CN">
@@ -56,9 +59,9 @@ export default function WordChainGame() {
             </div>
             <ChallengeRecords records={game.records} />
           </>
-        ) : game === null ? (
+        ) : (
           <button className={gameStyles.secondary} onClick={reload}>重新读取存档</button>
-        ) : <p role="status">正在读取挑战存档…</p>}
+        )}
       </main>
     </div>
   );
