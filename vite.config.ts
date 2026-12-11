@@ -35,7 +35,7 @@ export default defineConfig({
           rootValue: 37.5,
           unitPrecision: 5,
           propList: ["*"],
-          exclude: /[/\\]word-chain[/\\]/,
+          exclude: /[/\\](?:word-chain|sentences)[/\\]/,
         }),
       ],
     },

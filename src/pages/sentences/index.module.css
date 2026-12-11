@@ -1,0 +1,199 @@
+.page {
+  --paper: #f8f4ef;
+  --ink: #231631;
+  --muted: #594764;
+  --violet: #5e2db9;
+  --violet-dark: #492090;
+  --band: #ebddf7;
+  --line: #e3d6ec;
+  --card-border: #e6dfe6;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 40px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 16px/1.45 "DM Sans Variable", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  text-align: left;
+}
+
+.shell {
+  width: min(calc(100% - 2 * clamp(22px, 5.5vw, 62px)), 1040px);
+  margin-inline: auto;
+}
+
+.header {
+  border-bottom: 1px solid var(--line);
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 84px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 clamp(24px, 4vw, 42px)/1 "Young Serif", Georgia, serif;
+  letter-spacing: -0.04em;
+}
+
+.brand svg {
+  width: clamp(28px, 5vw, 50px);
+  height: auto;
+  color: var(--violet);
+}
+
+.gameLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--violet-dark);
+  font-size: clamp(15px, 2.4vw, 25px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.gameLink:hover {
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.intro {
+  margin-top: clamp(12px, 1.9vw, 20px);
+  padding-block: clamp(18px, 3.1vw, 34px);
+  background: var(--band);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(31px, 6.25vw, 64px);
+  font-weight: 820;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.intro p {
+  margin: 5px 0 0;
+  color: var(--violet-dark);
+  font-size: clamp(18px, 3.45vw, 35px);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.collection {
+  display: grid;
+  width: min(calc(100% - 2 * clamp(12px, 2.1vw, 24px)), 1110px);
+  gap: clamp(16px, 2.2vw, 22px);
+  margin: clamp(20px, 3.2vw, 34px) auto 0;
+}
+
+.section {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: clamp(14px, 1.9vw, 20px);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+  min-height: 54px;
+  padding: clamp(13px, 2vw, 22px) clamp(16px, 3.3vw, 34px);
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.sectionHeader::-webkit-details-marker {
+  display: none;
+}
+
+.sectionHeader strong {
+  font-size: clamp(22px, 3.5vw, 36px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.count {
+  color: #735485;
+  font-size: clamp(15px, 2.5vw, 26px);
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  width: clamp(20px, 3vw, 30px);
+  margin-inline-start: auto;
+  color: var(--violet);
+}
+
+.section[open] .sectionHeader {
+  border-bottom: 1px solid var(--line);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.section[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.sectionHeader:focus-visible,
+.gameLink:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+
+.sentences {
+  margin: 0 clamp(13px, 2vw, 22px);
+  padding: 0;
+  list-style: none;
+}
+
+.sentence {
+  display: grid;
+  grid-template-columns: clamp(38px, 6vw, 66px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(12px, 2vw, 24px);
+  padding: clamp(12px, 1.8vw, 20px) clamp(6px, 2.2vw, 24px);
+}
+
+.sentence + .sentence {
+  border-top: 1px solid var(--line);
+}
+
+.number {
+  color: var(--violet-dark);
+  font-size: clamp(18px, 2.6vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+
+.english {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(19px, 2.6vw, 28px);
+  font-weight: 740;
+  line-height: 1.26;
+}
+
+.translation {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: clamp(16px, 2.45vw, 24px);
+  line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+  .headerContent {
+    min-height: 72px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+}

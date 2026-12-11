@@ -2,14 +2,12 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./App.css";
 
-const Home = lazy(() => import("./pages/home"));
+const Sentences = lazy(() => import("./pages/sentences"));
 const WordChain = lazy(() => import("./pages/word-chain/WordChainGame"));
 
-function HomeEntry() {
-  const { hash, search } = useLocation();
-  return hash === "#/word-chain"
-    ? <Navigate replace to={{ pathname: "/word-chain", search }} />
-    : <Home />;
+function WordChainEntry() {
+  const { search } = useLocation();
+  return <Navigate replace to={{ pathname: "/word-chain", search }} />;
 }
 
 export default function App() {
@@ -17,8 +15,9 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<p role="status">加载中…</p>}>
         <Routes>
-          <Route path="/" element={<HomeEntry />} />
+          <Route path="/" element={<WordChainEntry />} />
           <Route path="/word-chain" element={<WordChain />} />
+          <Route path="/sentences" element={<Sentences />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
