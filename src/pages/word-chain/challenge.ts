@@ -121,7 +121,7 @@ export function acceptAnswer(
 
 export const resultLabels = {
   won: "挑战完成",
-  timeout: "挑战失败 · 超时",
-  incorrect: "挑战失败 · 接词错误",
+  timeout: "时间到啦",
+  incorrect: "这次没接上",
   abandoned: "已退出挑战",
 } satisfies Record<Finished["status"], string>;

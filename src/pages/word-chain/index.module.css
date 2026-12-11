@@ -455,39 +455,37 @@
   }
 
   .hero {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(72px, 26vw, 130px);
+    gap: 8px;
     min-height: 0;
+    padding: 16px;
   }
 
   .heroCopy {
-    position: relative;
-    width: 100%;
-    padding: 25px 22px 0;
+    width: auto;
+    padding: 0;
   }
 
   .heroTitle {
-    margin-bottom: 8px;
-    font-size: clamp(41px, 11.8vw, 60px);
+    margin-bottom: 5px;
+    font-size: clamp(26px, 7.6vw, 40px);
   }
 
   .heroSubtitle {
-    margin-bottom: 5px;
-    font-size: 24px;
+    margin-bottom: 4px;
+    font-size: 18px;
   }
 
   .heroDescription {
-    font-size: 14px;
-    text-wrap: balance;
+    font-size: 13px;
   }
 
   .heroArt {
-    position: relative;
-    top: auto;
-    right: auto;
+    position: static;
     display: block;
-    width: min(86%, 290px);
+    width: 100%;
     height: auto;
-    margin: -10px auto 0;
     transform: none;
   }
 

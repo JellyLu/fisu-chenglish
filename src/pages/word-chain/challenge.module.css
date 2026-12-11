@@ -17,13 +17,52 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 12px;
   margin-top: 16px;
 }
 
-.difficultySelect {
+.difficultyField,
+.resultTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.difficultyLabel {
+  font-size: 16px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.resultIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--cream);
+  font-size: 0.74em;
+}
+
+.difficultyControl {
+  position: relative;
+}
+
+.difficultyControl > select {
+  appearance: none;
   min-width: 9.5em;
+  padding-inline-end: 2.5em;
+}
+
+.difficultyControl::after {
+  position: absolute;
+  inset-inline-end: 18px;
+  top: 50%;
+  transform: translateY(-70%) rotate(45deg);
+  color: var(--ink);
+  pointer-events: none;
 }
 
 .secondary {
@@ -118,10 +157,10 @@
 }
 
 .recordSummary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 12px;
+  display: flex;
   align-items: center;
-  gap: 4px 16px;
+  justify-content: space-between;
+  gap: 16px;
   padding: 12px 16px;
   border-radius: 14px;
   list-style: none;
@@ -132,36 +171,40 @@
   display: none;
 }
 
+.difficultyControl::after,
 .recordSummary::after {
-  grid-area: 1 / 2 / 3 / 3;
-  justify-self: center;
   width: 8px;
   height: 8px;
-  border-right: 2px solid var(--violet-dark);
-  border-bottom: 2px solid var(--violet-dark);
-  transform: rotate(-45deg);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
   content: "";
 }
 
-.record[open] .recordSummary::after {
+.recordSummary::after {
+  flex: none;
+  color: var(--violet-dark);
   transform: translateY(-2px) rotate(45deg);
 }
 
-.recordHeader,
-.recordStats {
+.record[open] .recordSummary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.recordMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
+  min-width: 0;
 }
 
-.recordHeader time,
-.recordStats {
+.recordMeta > :is(time, span) {
   color: var(--muted);
   font-size: 14px;
+  white-space: nowrap;
 }
 
-.recordStats strong {
+.recordMeta span strong {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -176,5 +219,14 @@
 @media (max-width: 520px) {
   .hero {
     min-height: 0;
+  }
+
+  .difficultyLabel,
+  .difficultyControl > select {
+    font-size: 15px;
+  }
+
+  .difficultyControl::after {
+    inset-inline-end: 15px;
   }
 }

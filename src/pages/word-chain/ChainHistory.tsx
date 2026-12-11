@@ -5,7 +5,21 @@ import { GameIcon } from "./GameIcon";
 import styles from "./index.module.css";
 
 const sources = { seed: "起", player: "你", ai: "AI" };
-const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+const dateFormat = new Intl.DateTimeFormat("zh-CN", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function formatDate(date: Date) {
+  const { year, month, day, hour, minute } = Object.fromEntries(
+    dateFormat.formatToParts(date).map(({ type, value }) => [type, value]),
+  );
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+}
 
 function formatDuration(milliseconds: number) {
   const tenths = Math.floor(Math.max(0, milliseconds) / 100);
@@ -75,16 +89,15 @@ export function ChallengeRecords({ records }: { records: Challenge[] }) {
           {records.map(record => {
             if (!("endedAt" in record.phase)) return null;
             const { endedAt } = record.phase;
+            const endDate = new Date(endedAt);
             const completedWords = record.words.filter(entry => entry.source !== "seed" && entry.translation).length;
             return (
               <li key={record.id}>
                 <details className={gameStyles.record}>
                   <summary className={gameStyles.recordSummary}>
-                    <span className={gameStyles.recordHeader}>
+                    <span className={gameStyles.recordMeta}>
                       <strong>{difficulties[record.difficulty].label}</strong>
-                      <time dateTime={new Date(endedAt).toISOString()}>{dateFormat.format(endedAt)}</time>
-                    </span>
-                    <span className={gameStyles.recordStats}>
+                      <time dateTime={endDate.toISOString()}>{formatDate(endDate)}</time>
                       <span>总用时 <strong>{formatDuration(endedAt - record.startedAt)}</strong></span>
                       <span>总词数 <strong>{completedWords} 个</strong></span>
                     </span>

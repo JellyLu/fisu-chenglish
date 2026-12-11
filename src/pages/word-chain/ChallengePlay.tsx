@@ -81,39 +81,43 @@ export function ChallengePlay({
   const exitDialog = useRef<HTMLDialogElement>(null);
   const phase = challenge?.phase;
   if (!challenge || !phase || "endedAt" in phase) {
+    const resultIcon = phase?.status === "timeout" ? "⏰" : phase?.status === "incorrect" ? "🐣" : undefined;
     let description: string | undefined;
     if (challenge && phase && "endedAt" in phase) {
       if (phase.status === "incorrect") {
         description = phase.reason === "wrong-letter"
           ? `这一轮需要以 ${getPrompt(challenge).nextLetter} 开头。`
-          : "请使用拼写正确的英文单词。";
+          : "检查一下拼写，再试一次吧。";
       } else if (phase.status === "timeout") {
-        description = "这轮没有在倒计时结束前提交单词。";
+        description = "这轮还没来得及出词。";
       }
     }
     return (
       <section className={`${styles.panel} ${gameStyles.lobby}`} aria-labelledby="turn-title">
         <div role="status">
-          <h2 id="turn-title" className={styles.panelTitle}>
+          <h2 id="turn-title" className={`${styles.panelTitle} ${gameStyles.resultTitle}`}>
+            {resultIcon && <span className={gameStyles.resultIcon} aria-hidden="true">{resultIcon}</span>}
             {phase && "endedAt" in phase ? resultLabels[phase.status] : "准备挑战"}
           </h2>
           {description && <p className={styles.panelDescription}>{description}</p>}
           {challenge && <p className={gameStyles.metadata}>接对 {completedRounds(challenge)} 个</p>}
         </div>
         <div className={gameStyles.actions}>
-          <div>
-            <label className={styles.label} htmlFor="challenge-difficulty">选择难度</label>
-            <select
-              id="challenge-difficulty"
-              className={`${styles.input} ${gameStyles.difficultySelect}`}
-              value={difficulty}
-              onChange={event => onDifficultyChange(Number(event.target.value))}
-              disabled={busy}
-            >
-              {difficulties.map(({ label, seconds }, index) => (
-                <option key={label} value={index}>{label} · {seconds} 秒 / 轮</option>
-              ))}
-            </select>
+          <div className={gameStyles.difficultyField}>
+            <label className={gameStyles.difficultyLabel} htmlFor="challenge-difficulty">选择难度</label>
+            <div className={gameStyles.difficultyControl}>
+              <select
+                id="challenge-difficulty"
+                className={styles.input}
+                value={difficulty}
+                onChange={event => onDifficultyChange(Number(event.target.value))}
+                disabled={busy}
+              >
+                {difficulties.map(({ label, seconds }, index) => (
+                  <option key={label} value={index}>{label} · {seconds} 秒 / 轮</option>
+                ))}
+              </select>
+            </div>
           </div>
           <button type="button" className={styles.submit} disabled={busy} onClick={onStart}>
             开始挑战
