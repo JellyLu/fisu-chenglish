@@ -130,10 +130,11 @@ export function ChallengePlay({
   return (
     <section className={styles.panel} aria-labelledby="turn-title">
       <div className={gameStyles.roundHeader}>
-        <div>
-          <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · 第 {correctAnswerCount(challenge) + 1} 轮</p>
-          <h2 id="turn-title" className={styles.panelTitle}>{phase.status === "playing" ? "轮到你了" : "等待 AI 接词"}</h2>
-        </div>
+        <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · 第 {correctAnswerCount(challenge) + 1} 轮</p>
+        <button type="button" className={gameStyles.exitButton} disabled={busy} onClick={() => exitDialog.current?.showModal()}>
+          退出本次挑战
+        </button>
+        <h2 id="turn-title" className={styles.panelTitle}>{phase.status === "playing" ? "轮到你了" : "等待 AI 接词"}</h2>
         {phase.status === "playing" && (
           <Countdown key={phase.deadline} deadline={phase.deadline} limit={difficulties[challenge.difficulty].seconds} />
         )}
@@ -158,9 +159,6 @@ export function ChallengePlay({
           {busy ? <><span className={styles.spinner} aria-hidden="true" /> AI 接词中</> : "重试接词"}
         </button>
       )}
-      <button type="button" className={styles.restart} disabled={busy} onClick={() => exitDialog.current?.showModal()}>
-        退出本次挑战
-      </button>
       <dialog ref={exitDialog} className={gameStyles.exitDialog} aria-labelledby="challenge-exit-title">
         <h3 id="challenge-exit-title">退出本次挑战？</h3>
         <form method="dialog" className={gameStyles.dialogActions}>

@@ -102,17 +102,37 @@
 }
 
 .roundHeader {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
 }
 
 .roundHeader .metadata {
-  margin: 0 0 4px;
+  margin: 0;
+}
+
+.exitButton {
+  justify-self: end;
+  min-height: 44px;
+  padding: 4px 0 4px 8px;
+  color: var(--violet-dark);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: clamp(14px, 1.4vw, 20px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.exitButton:hover:not(:disabled) {
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .timer {
+  justify-self: end;
   min-width: 74px;
   color: var(--violet-dark);
   font-size: 15px;

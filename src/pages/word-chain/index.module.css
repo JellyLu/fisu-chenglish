@@ -34,8 +34,7 @@
 }
 
 .brand,
-.submit,
-.restart {
+.submit {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -282,25 +281,6 @@
   gap: 10px;
   padding-bottom: 19px;
   border-bottom: 1px solid var(--line);
-}
-
-.restart {
-  min-height: 44px;
-  padding: 4px 0 4px 5px;
-  color: var(--violet-dark);
-  background: transparent;
-  border: 0;
-  font: inherit;
-  font-size: clamp(14px, 1.4vw, 20px);
-  font-weight: 650;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.restart:hover {
-  color: var(--violet);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .empty {
