@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { completedRounds, difficulties, resultLabels, roundsToWin, type Challenge } from "./challenge";
+import { difficulties, type Challenge } from "./challenge";
 import gameStyles from "./challenge.module.css";
 import { GameIcon } from "./GameIcon";
 import styles from "./index.module.css";
@@ -74,30 +74,21 @@ export function ChallengeRecords({ records }: { records: Challenge[] }) {
         <ul className={gameStyles.recordList}>
           {records.map(record => {
             if (!("endedAt" in record.phase)) return null;
-            const { endedAt, status } = record.phase;
+            const { endedAt } = record.phase;
             const completedWords = record.words.filter(entry => entry.source !== "seed" && entry.translation).length;
             return (
               <li key={record.id}>
                 <details className={gameStyles.record}>
-                  <summary>
-                    <strong>{difficulties[record.difficulty].label}</strong>
-                    <span>{resultLabels[status]}</span>
-                    <span>接对 {completedRounds(record)}/{roundsToWin} 个</span>
-                    <time dateTime={new Date(endedAt).toISOString()}>
-                      {dateFormat.format(endedAt)}
-                    </time>
-                    <span className={gameStyles.recordAction}>接龙详情</span>
+                  <summary className={gameStyles.recordSummary}>
+                    <span className={gameStyles.recordHeader}>
+                      <strong>{difficulties[record.difficulty].label}</strong>
+                      <time dateTime={new Date(endedAt).toISOString()}>{dateFormat.format(endedAt)}</time>
+                    </span>
+                    <span className={gameStyles.recordStats}>
+                      <span>总用时 <strong>{formatDuration(endedAt - record.startedAt)}</strong></span>
+                      <span>总词数 <strong>{completedWords} 个</strong></span>
+                    </span>
                   </summary>
-                  <dl className={gameStyles.recordStats}>
-                    <div>
-                      <dt>总用时</dt>
-                      <dd>{formatDuration(endedAt - record.startedAt)}</dd>
-                    </div>
-                    <div>
-                      <dt>总接龙词数</dt>
-                      <dd>{completedWords} 个</dd>
-                    </div>
-                  </dl>
                   <WordList words={record.words} />
                 </details>
               </li>

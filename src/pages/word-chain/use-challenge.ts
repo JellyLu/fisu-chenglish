@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getNextWord } from "../../api/deep-seek";
-import { acceptAnswer, difficulties, finishChallenge, isFinished, startChallenge, submitAnswer, type Challenge } from "./challenge";
-import { loadGame, saveGame, SaveConflict, type SavedGame } from "./challenge-storage";
+import { abandonChallenge, acceptAnswer, finishChallenge, isFinished, startChallenge, submitAnswer, type Challenge } from "./challenge";
+import { noteDeparture, restoreGame, settleDeparture, trackActiveChallenge } from "./challenge-departure";
+import { saveGame, SaveConflict, type SavedGame } from "./challenge-storage";
 
-type Settings = Partial<Pick<SavedGame["profile"], "difficulty" | "unlocked">>;
-type Persist = (challenge?: Challenge, settings?: Settings) => Promise<void>;
+type Persist = (challenge?: Challenge, difficulty?: number) => Promise<void>;
 type Operation = (game: SavedGame, persist: Persist, signal: AbortSignal) => Promise<void>;
 
 async function checkAnswer(challenge: Challenge, persist: Persist, signal: AbortSignal): Promise<boolean> {
@@ -33,7 +33,7 @@ export function useChallenge() {
 
   const read = useCallback(async (signal: AbortSignal) => {
     try {
-      const saved = await loadGame();
+      const saved = await restoreGame();
       if (!signal.aborted) setGame(saved);
     } catch {
       if (!signal.aborted) {
@@ -44,14 +44,51 @@ export function useChallenge() {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    session.current = controller;
-    void read(controller.signal);
+    function beginSession() {
+      session.current?.abort();
+      const controller = new AbortController();
+      session.current = controller;
+      void read(controller.signal);
+    }
+    function restorePage(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      setGame(undefined);
+      setBusy(false);
+      setNotice("");
+      beginSession();
+    }
+    beginSession();
+    window.addEventListener("pageshow", restorePage);
     return () => {
-      controller.abort();
+      window.removeEventListener("pageshow", restorePage);
+      session.current?.abort();
       session.current = null;
     };
   }, [read]);
+
+  useEffect(() => {
+    if (!game?.current || isFinished(game.current)) return;
+    const saved = game;
+    const { current } = game;
+    trackActiveChallenge(current.id);
+    function confirmDeparture(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    function leavePage() {
+      const departure = noteDeparture(current);
+      session.current?.abort();
+      void settleDeparture(saved, departure).catch(() => {
+        // The next visit can use the departure timestamp if the write is interrupted.
+      });
+    }
+    window.addEventListener("beforeunload", confirmDeparture);
+    window.addEventListener("pagehide", leavePage);
+    return () => {
+      window.removeEventListener("beforeunload", confirmDeparture);
+      window.removeEventListener("pagehide", leavePage);
+    };
+  }, [game]);
 
   const run = useCallback(async (operation: Operation) => {
     const signal = session.current?.signal;
@@ -61,15 +98,9 @@ export function useChallenge() {
     setNotice("");
 
     let saved = game;
-    async function persist(challenge?: Challenge, settings: Settings = {}) {
+    async function persist(challenge?: Challenge, difficulty?: number) {
       if (signal?.aborted) return;
-      if (challenge?.phase.status === "won") {
-        settings = {
-          ...settings,
-          unlocked: Math.max(saved.profile.unlocked, Math.min(challenge.difficulty + 1, difficulties.length - 1)),
-        };
-      }
-      saved = await saveGame(saved, settings, challenge);
+      saved = await saveGame(saved, challenge, difficulty);
       if (!signal?.aborted) setGame(saved);
     }
 
@@ -105,16 +136,16 @@ export function useChallenge() {
 
   function selectDifficulty(difficulty: number) {
     void run(async ({ current, profile }, persist) => {
-      if ((!current || isFinished(current)) && difficulty <= profile.unlocked && difficulty !== profile.difficulty) {
-        await persist(undefined, { difficulty });
+      if ((!current || isFinished(current)) && difficulty !== profile.difficulty) {
+        await persist(undefined, difficulty);
       }
     });
   }
 
-  function start(difficulty: number) {
+  function start() {
     void run(async ({ current, profile }, persist) => {
-      if ((!current || isFinished(current)) && difficulty <= profile.unlocked) {
-        await persist(startChallenge(difficulty, Date.now()), { difficulty });
+      if (!current || isFinished(current)) {
+        await persist(startChallenge(profile.difficulty, Date.now()));
       }
     });
   }
@@ -144,9 +175,7 @@ export function useChallenge() {
   function abandon() {
     void run(async ({ current }, persist) => {
       if (!current || isFinished(current)) return;
-      const now = Date.now();
-      const expired = submitAnswer(current, "", now);
-      await persist(expired !== current ? expired : finishChallenge(current, { status: "abandoned", endedAt: now }));
+      await persist(abandonChallenge(current, Date.now()));
     });
   }
 

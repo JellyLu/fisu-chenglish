@@ -3,7 +3,6 @@ import { isFinished, type Challenge } from "./challenge";
 type Profile = {
   revision: number;
   difficulty: number;
-  unlocked: number;
   currentId?: string;
 };
 
@@ -13,7 +12,7 @@ export type SavedGame = {
   records: Challenge[];
 };
 
-const initialProfile: Profile = { revision: 0, difficulty: 0, unlocked: 0 };
+const initialProfile: Profile = { revision: 0, difficulty: 0 };
 const stores = ["profile", "challenges"];
 let database: Promise<IDBDatabase> | undefined;
 
@@ -73,15 +72,14 @@ export class SaveConflict extends Error {}
 
 export async function saveGame(
   game: SavedGame,
-  settings: Partial<Pick<Profile, "difficulty" | "unlocked">>,
   challenge?: Challenge,
+  difficulty = game.profile.difficulty,
 ): Promise<SavedGame> {
   const db = await openDatabase();
   const transaction = db.transaction(stores, "readwrite");
   const profileStore = transaction.objectStore("profile");
   const profile = {
-    ...game.profile,
-    ...settings,
+    difficulty,
     revision: game.profile.revision + 1,
     currentId: challenge?.id ?? game.profile.currentId,
   };

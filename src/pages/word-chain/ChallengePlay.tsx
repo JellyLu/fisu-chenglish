@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { completedRounds, difficulties, getPrompt, resultLabels, roundsToWin, type Challenge } from "./challenge";
+import { completedRounds, difficulties, getPrompt, resultLabels, type Challenge } from "./challenge";
 import gameStyles from "./challenge.module.css";
 import { GameIcon } from "./GameIcon";
 import styles from "./index.module.css";
@@ -8,7 +8,8 @@ type PlayProps = {
   challenge?: Challenge;
   difficulty: number;
   busy: boolean;
-  onStart: (difficulty: number) => void;
+  onDifficultyChange: (difficulty: number) => void;
+  onStart: () => void;
   onSubmit: (word: string) => void;
   onRetry: () => void;
   onAbandon: () => void;
@@ -74,14 +75,13 @@ function AnswerForm({ letter, busy, onSubmit }: { letter: string; busy: boolean;
   );
 }
 
-export function ChallengePlay({ challenge, difficulty, busy, onStart, onSubmit, onRetry, onAbandon }: PlayProps) {
+export function ChallengePlay({
+  challenge, difficulty, busy, onDifficultyChange, onStart, onSubmit, onRetry, onAbandon,
+}: PlayProps) {
+  const exitDialog = useRef<HTMLDialogElement>(null);
   const phase = challenge?.phase;
   if (!challenge || !phase || "endedAt" in phase) {
-    const won = phase?.status === "won";
-    const nextDifficulty = won && challenge && challenge.difficulty < difficulties.length - 1
-      ? challenge.difficulty + 1
-      : undefined;
-    let description = `每轮限时 ${difficulties[difficulty].seconds} 秒，连续接对 ${roundsToWin} 词即可过关。`;
+    let description: string | undefined;
     if (challenge && phase && "endedAt" in phase) {
       if (phase.status === "incorrect") {
         description = phase.reason === "wrong-letter"
@@ -89,10 +89,6 @@ export function ChallengePlay({ challenge, difficulty, busy, onStart, onSubmit, 
           : "请使用拼写正确的英文单词。";
       } else if (phase.status === "timeout") {
         description = "这轮没有在倒计时结束前提交单词。";
-      } else if (phase.status === "won") {
-        description = nextDifficulty === undefined
-          ? "已通过极难关卡。"
-          : `已解锁${difficulties[nextDifficulty].label}关卡。`;
       }
     }
     return (
@@ -101,21 +97,26 @@ export function ChallengePlay({ challenge, difficulty, busy, onStart, onSubmit, 
           <h2 id="turn-title" className={styles.panelTitle}>
             {phase && "endedAt" in phase ? resultLabels[phase.status] : "准备挑战"}
           </h2>
-          <p className={styles.panelDescription}>{description}</p>
-          {challenge && <p className={gameStyles.metadata}>接对 {completedRounds(challenge)}/{roundsToWin} 个</p>}
+          {description && <p className={styles.panelDescription}>{description}</p>}
+          {challenge && <p className={gameStyles.metadata}>接对 {completedRounds(challenge)} 个</p>}
         </div>
         <div className={gameStyles.actions}>
-          {nextDifficulty !== undefined && (
-            <button className={styles.submit} disabled={busy} onClick={() => onStart(nextDifficulty)}>
-              下一关 <GameIcon name="right" />
-            </button>
-          )}
-          <button
-            className={nextDifficulty === undefined ? styles.submit : gameStyles.secondary}
-            disabled={busy}
-            onClick={() => onStart(difficulty)}
-          >
-            {challenge ? `挑战 · ${difficulties[difficulty].label}` : "开始挑战"}
+          <div>
+            <label className={styles.label} htmlFor="challenge-difficulty">选择难度</label>
+            <select
+              id="challenge-difficulty"
+              className={`${styles.input} ${gameStyles.difficultySelect}`}
+              value={difficulty}
+              onChange={event => onDifficultyChange(Number(event.target.value))}
+              disabled={busy}
+            >
+              {difficulties.map(({ label, seconds }, index) => (
+                <option key={label} value={index}>{label} · {seconds} 秒 / 轮</option>
+              ))}
+            </select>
+          </div>
+          <button type="button" className={styles.submit} disabled={busy} onClick={onStart}>
+            开始挑战
           </button>
         </div>
       </section>
@@ -127,7 +128,7 @@ export function ChallengePlay({ challenge, difficulty, busy, onStart, onSubmit, 
     <section className={styles.panel} aria-labelledby="turn-title">
       <div className={gameStyles.roundHeader}>
         <div>
-          <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · {completedRounds(challenge) + 1}/{roundsToWin} 轮</p>
+          <p className={gameStyles.metadata}>{difficulties[challenge.difficulty].label} · 第 {completedRounds(challenge) + 1} 轮</p>
           <h2 id="turn-title" className={styles.panelTitle}>{phase.status === "playing" ? "轮到你了" : "等待 AI 接词"}</h2>
         </div>
         {phase.status === "playing" && (
@@ -154,9 +155,19 @@ export function ChallengePlay({ challenge, difficulty, busy, onStart, onSubmit, 
           {busy ? <><span className={styles.spinner} aria-hidden="true" /> AI 接词中</> : "重试接词"}
         </button>
       )}
-      <button type="button" className={styles.restart} disabled={busy} onClick={onAbandon}>
+      <button type="button" className={styles.restart} disabled={busy} onClick={() => exitDialog.current?.showModal()}>
         退出本次挑战
       </button>
+      <dialog ref={exitDialog} className={gameStyles.exitDialog} aria-labelledby="challenge-exit-title">
+        <h3 id="challenge-exit-title">退出本次挑战？</h3>
+        <form method="dialog" className={gameStyles.dialogActions}>
+          <button className={gameStyles.secondary} autoFocus>继续挑战</button>
+          <button type="button" className={gameStyles.secondary} onClick={() => {
+            exitDialog.current?.close();
+            onAbandon();
+          }}>退出挑战</button>
+        </form>
+      </dialog>
     </section>
   );
 }

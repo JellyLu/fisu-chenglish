@@ -5,7 +5,6 @@ export const difficulties = [
   { label: "极难", seconds: 3 },
 ] as const;
 
-export const roundsToWin = 5;
 export const englishWord = /^[a-z]+(?:[-'][a-z]+)*$/;
 
 type ChainWord = {
@@ -92,6 +91,12 @@ export function submitAnswer(challenge: Challenge, value: string, now: number): 
   return candidate;
 }
 
+export function abandonChallenge(challenge: Challenge, now: number): Challenge {
+  if (isFinished(challenge)) return challenge;
+  const expired = submitAnswer(challenge, "", now);
+  return expired !== challenge ? expired : finishChallenge(challenge, { status: "abandoned", endedAt: now });
+}
+
 export function acceptAnswer(
   challenge: Challenge,
   reply: { nextWord: string; wordTranslation: string; nextWordTranslation: string },
@@ -110,14 +115,12 @@ export function acceptAnswer(
       { source: "player", word, translation: reply.wordTranslation },
       { source: "ai", word: nextWord, translation: reply.nextWordTranslation },
     ],
-    phase: completedRounds(challenge) + 1 === roundsToWin
-      ? { status: "won", endedAt: now }
-      : openRound(challenge.difficulty, now),
+    phase: openRound(challenge.difficulty, now),
   };
 }
 
 export const resultLabels = {
-  won: "闯关成功",
+  won: "挑战完成",
   timeout: "挑战失败 · 超时",
   incorrect: "挑战失败 · 接词错误",
   abandoned: "已退出挑战",
