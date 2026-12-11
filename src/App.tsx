@@ -1,32 +1,19 @@
-import './App.css'
-import { Routes, Route, HashRouter } from "react-router-dom";
-import loadable from "@loadable/component";
+import { lazy, Suspense } from "react";
+import { HashRouter, Route, Routes } from "react-router-dom";
+import "./App.css";
 
-function dynamic(impoter: () => any) {
-  return loadable(impoter, {
-    fallback: <div>加载中...</div>,
-  });
-}
+const Home = lazy(() => import("./pages/home"));
+const WordChain = lazy(() => import("./pages/word-chain/WordChainGame"));
 
-const Home = dynamic(
-  () => import(/* webpackChunkName: "home" */ "./pages/home")
-);
-
-const WordChain = dynamic(
-  () => import(/* webpackChunkName: "home" */ "./pages/word-chain/WordChainGame")
-);
-
-const App = () => {
+export default function App() {
   return (
-    <>
-      <HashRouter>
+    <HashRouter>
+      <Suspense fallback={<p role="status">加载中…</p>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/word-chain" element={<WordChain />} />
         </Routes>
-      </HashRouter>
-    </>
+      </Suspense>
+    </HashRouter>
   );
-};
-
-export default App;
+}

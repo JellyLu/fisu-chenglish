@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "tsc && tsc --project tsconfig.node.json && vite build",
     "build:watch": "rushx build",
     "dev": "vite",
     "preview": "vite preview",
@@ -16,28 +16,28 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.97",
-    "@loadable/component": "^5.15.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "ai": "^7.1.4",
     "classnames": "^2.3.2",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "express-rate-limit": "^8.7.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/loadable__component": "^5.13.4",
-    "@types/postcss-pxtorem": "^6.0.0",
-    "@types/react": "^18.2.15",
-    "@types/react-dom": "^18.2.7",
-    "@vitejs/plugin-legacy": "^6.1.1",
-    "@vitejs/plugin-react-swc": "^3.11.0",
+    "@types/postcss-pxtorem": "^6.1.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-legacy": "^8.2.5",
+    "@vitejs/plugin-react": "^6.3.1",
     "postcss": "^8.5.34",
     "postcss-pxtorem": "^6.1.0",
     "sass": "^1.109.0",
     "terser": "^5.51.4",
-    "typescript": "^5.1.6",
-    "vite": "~6.4.6"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

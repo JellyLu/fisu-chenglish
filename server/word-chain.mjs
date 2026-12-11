@@ -5,6 +5,7 @@ import { rateLimit } from "express-rate-limit";
 
 export const wordChainApiPath = "/api/word-chain";
 
+/** @param {string | undefined} apiKey */
 export function createWordChainApi(apiKey) {
   const api = express();
   api.disable("x-powered-by");

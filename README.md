@@ -1,6 +1,6 @@
 # Chenglish
 
-需要 Node.js 22+ 和 pnpm 10.34.9。
+需要 Node.js 22.12+ 和 pnpm 12.29.0。
 
 1. 运行 `pnpm install --frozen-lockfile`。
 2. 将 `.env.example` 复制为 `.env`，在 `SANDBASE_API_KEY` 中填入 SandBase API Key。单词接龙使用 `deepseek/deepseek-v4.1-flash:free`，受 SandBase 免费额度限制。

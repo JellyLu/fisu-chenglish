@@ -1,0 +1,7 @@
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: false
+
+minimumReleaseAgeExclude:
+  - '@vitejs/plugin-legacy@8.2.5'
+  - express-rate-limit@8.7.6
