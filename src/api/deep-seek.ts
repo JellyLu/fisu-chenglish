@@ -1,4 +1,10 @@
-export async function getNextWord(word: string, signal: AbortSignal): Promise<string> {
+type WordChainResponse = {
+  nextWord: string;
+  wordTranslation: string;
+  nextWordTranslation: string;
+};
+
+export async function getNextWord(word: string, signal: AbortSignal): Promise<WordChainResponse> {
   const response = await fetch("/api/word-chain/next", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -10,9 +16,14 @@ export async function getNextWord(word: string, signal: AbortSignal): Promise<st
     throw new Error("Failed to fetch the next word.");
   }
 
-  const { nextWord } = await response.json();
-  if (typeof nextWord !== "string") {
+  const result: Partial<WordChainResponse> | null = await response.json();
+  const { nextWord, wordTranslation, nextWordTranslation } = result ?? {};
+  if (
+    typeof nextWord !== "string" ||
+    typeof wordTranslation !== "string" ||
+    typeof nextWordTranslation !== "string"
+  ) {
     throw new Error("Invalid word chain response.");
   }
-  return nextWord;
+  return { nextWord, wordTranslation, nextWordTranslation };
 }

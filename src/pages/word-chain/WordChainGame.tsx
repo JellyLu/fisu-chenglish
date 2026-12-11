@@ -20,7 +20,7 @@ export default function WordChainGame() {
   const input = useRef<HTMLInputElement>(null);
   const pendingRequest = useRef<AbortController | null>(null);
   const lastReply = turns.at(-1)?.reply;
-  const nextLetter = lastReply?.slice(-1).toUpperCase();
+  const nextLetter = lastReply?.slice(-1);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -56,7 +56,7 @@ export default function WordChainGame() {
       return;
     }
 
-    if (nextLetter && word[0] !== nextLetter.toLowerCase()) {
+    if (nextLetter && word[0] !== nextLetter) {
       setError({ message: `请用 ${nextLetter} 开头的英文单词接龙。`, invalidInput: true });
       input.current?.focus();
       return;
@@ -69,14 +69,15 @@ export default function WordChainGame() {
     input.current?.focus();
 
     try {
-      const reply = (await getNextWord(word, request.signal)).trim().toLowerCase();
+      const { nextWord, wordTranslation, nextWordTranslation } = await getNextWord(word, request.signal);
+      const reply = nextWord.trim().toLowerCase();
       if (request.signal.aborted) return;
       if (!englishWord.test(reply) || reply[0] !== word.slice(-1)) {
         setError({ message: "AI 这次没有接上，再试一次吧。" });
         return;
       }
 
-      setTurns(previous => [...previous, { word, reply }]);
+      setTurns(previous => [...previous, { word, reply, wordTranslation, replyTranslation: nextWordTranslation }]);
       setInputWord("");
     } catch {
       if (!request.signal.aborted) setError({ message: "暂时无法获取 AI 的单词，请再试一次。" });

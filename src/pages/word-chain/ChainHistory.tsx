@@ -4,7 +4,9 @@ import styles from "./index.module.css";
 
 export type Turn = {
   word: string;
+  wordTranslation: string;
   reply: string;
+  replyTranslation: string;
 };
 
 export function ChainHistory({ turns, onRestart }: { turns: Turn[]; onRestart: () => void }) {
@@ -25,17 +27,23 @@ export function ChainHistory({ turns, onRestart }: { turns: Turn[]; onRestart: (
 
       {turns.length ? (
         <ol ref={list} className={styles.historyList} aria-label="出词顺序">
-          {turns.map(({ word, reply }, index) => (
+          {turns.map(({ word, wordTranslation, reply, replyTranslation }, index) => (
             <Fragment key={index}>
               <li className={styles.historyItem}>
                 <span className={styles.historyPlayer}>你</span>
-                <span className={styles.historyWord} lang="en">{word}</span>
+                <div>
+                  <span className={styles.historyWord} lang="en">{word}</span>
+                  <span className={styles.historyTranslation}>{wordTranslation}</span>
+                </div>
               </li>
               <li className={styles.historyItem}>
                 <span className={styles.historyComputer}>AI</span>
-                <span className={styles.historyWord} lang="en">
-                  {reply.slice(0, -1)}<mark>{reply.slice(-1)}</mark>
-                </span>
+                <div>
+                  <span className={styles.historyWord} lang="en">
+                    {reply.slice(0, -1)}<mark>{reply.slice(-1)}</mark>
+                  </span>
+                  <span className={styles.historyTranslation}>{replyTranslation}</span>
+                </div>
               </li>
             </Fragment>
           ))}
