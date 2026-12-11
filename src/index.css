@@ -1,8 +1,6 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
-  color: var(--white);
-  background-color: var(--primary-color);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -56,7 +54,6 @@ button:focus-visible {
 }
 
 :root {
-  --primary-color: rgb(23, 52,120);
   --secondary-clor: rgb(227, 119, 57);
   --red: rgb(219, 57, 49);
   --black: rgb(34, 31, 32);
